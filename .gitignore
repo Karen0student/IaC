@@ -18,3 +18,11 @@ VM_Deployment_Terraform/*.key
 
 # OS images
 VM_Deployment_Terraform/images/*
+
+
+
+*/backups
+*/*.tfvars
+*/*tfstate*
+*/.terraform
+local_deploy_1_VM/.terraform.lock.hcl
