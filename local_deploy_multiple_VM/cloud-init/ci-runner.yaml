@@ -1,0 +1,40 @@
+#cloud-config
+users:
+  - default
+  - name: ${jsonencode(username)}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    ssh_authorized_keys:
+      - ${jsonencode(ssh_public_key)}
+
+packages:
+  - git
+
+write_files:
+  - path: /etc/motd
+    permissions: "0644"
+    content: ${jsonencode(motd)}
+  - path: /etc/netplan/10-custom.yaml
+    permissions: "0600"
+    content: |
+      network:
+        version: 2
+        ethernets:
+          extra0:
+            match:
+              macaddress: "${static_mac}"
+            dhcp4: false
+            addresses: ["${static_cidr}"]
+%{ for s in scripts ~}
+  - path: /opt/setup/${s.name}
+    permissions: "0755"
+    encoding: b64
+    content: ${s.b64}
+%{ endfor ~}
+
+runcmd:
+  - [netplan, apply]
+%{ if length(scripts) > 0 ~}
+  - [ systemd-run, --unit=vm-setup, /bin/bash, -c, 'exec > >(tee -a /var/log/vm-setup.log) 2>&1; for f in /opt/setup/*.sh; do echo "== $f"; bash "$f" || echo "!! FAILED: $f (exit $?)"; done' ]
+%{ endif ~}

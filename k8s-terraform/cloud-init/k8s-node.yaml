@@ -1,0 +1,43 @@
+#cloud-config
+hostname: ${hostname}
+manage_etc_hosts: true
+
+users:
+  - name: ${username}
+    groups: [sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: true
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+ssh_pwauth: false
+package_update: true
+package_upgrade: true
+
+write_files:
+  # static IP on the br-k8s NIC, matched by MAC (the default NIC keeps NAT/internet)
+  - path: /etc/netplan/60-k8s-static.yaml
+    permissions: "0600"
+    content: |
+      network:
+        version: 2
+        ethernets:
+          k8snet:
+            match:
+              macaddress: "${static_mac}"
+            dhcp4: false
+            addresses: [${static_cidr}]
+  - path: /etc/motd
+    content: |
+      ${motd}
+%{ for s in scripts ~}
+  - path: /opt/bootstrap/${s.name}
+    permissions: "0755"
+    encoding: b64
+    content: ${s.b64}
+%{ endfor ~}
+
+runcmd:
+  - netplan apply
+  - [ bash, -c, "set -e; for f in /opt/bootstrap/*.sh; do echo \"== $f\"; ROLE=${role} NODE_IP=${node_ip} K8S_VERSION=${k8s_version} POD_CIDR=${pod_cidr} ADMIN_USER=${username} bash \"$f\"; done 2>&1 | tee /var/log/k8s-bootstrap.log; test $${PIPESTATUS[0]} -eq 0" ]

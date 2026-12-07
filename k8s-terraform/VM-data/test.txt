@@ -1,0 +1,3 @@
+hello this is test, read this from VM, answer on next line.
+here I am worker
+here I am headnode

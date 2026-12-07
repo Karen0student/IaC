@@ -25,4 +25,4 @@ VM_Deployment_Terraform/images/*
 */*.tfvars
 */*tfstate*
 */.terraform
-local_deploy_1_VM/.terraform.lock.hcl
+*/.terraform.lock.hcl
