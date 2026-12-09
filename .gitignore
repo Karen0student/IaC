@@ -1,4 +1,5 @@
 # Terraform
+VM_Deployment_Terraform/
 VM_Deployment_Terraform/.terraform/
 VM_Deployment_Terraform/*.tfstate
 VM_Deployment_Terraform/*.tfstate.*
@@ -26,3 +27,5 @@ VM_Deployment_Terraform/images/*
 */*tfstate*
 */.terraform
 */.terraform.lock.hcl
+
+local_deploy_1_VM/
