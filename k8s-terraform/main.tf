@@ -58,7 +58,7 @@ locals {
       cloud_init = "cloud-init/k8s-node.yaml"
       # head additionally runs kubeadm init + CNI
       scripts   = concat(local.base_scripts, ["scripts/20-head-init.sh"])
-      mount_src  = "/home/voyager/Codes/IaC/k8s-terraform/VM-data"
+      mount_src  = "/home/voyager/Codes/IaC/k8s-terraform/VM-mount-data"
       mount_dst  = "/mnt/mounted-disk"
     }
 
@@ -71,7 +71,7 @@ locals {
       disk       = "40G"
       cloud_init = "cloud-init/k8s-node.yaml"
       scripts    = local.base_scripts # joining the cluster is done by terraform_data.join below
-      mount_src  = "/home/voyager/Codes/IaC/k8s-terraform/VM-data"
+      mount_src  = "/home/voyager/Codes/IaC/k8s-terraform/VM-mount-data"
       mount_dst  = "/mnt/mounted-disk"
     }
   }
